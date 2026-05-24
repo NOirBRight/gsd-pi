@@ -19,14 +19,14 @@ function showStub(modelInfo: Record<string, unknown>): OllamaShowResponse {
 }
 
 describe("discoverModels — context window resolution", () => {
-	it("uses known table context window without calling /api/show", async () => {
-		let showCalled = false;
+	it("uses known table context window when /api/show returns no context_length", async () => {
+		// /api/show is now called unconditionally (for capabilities detection), but
+		// when it returns no context_length the table still wins for contextWindow.
 		const models = await discoverModels({
 			listModels: async () => tagsStub("llama3.2:latest", "3B"),
-			showModel: async () => { showCalled = true; throw new Error("should not be called"); },
+			showModel: async () => showStub({}),
 		});
 		assert.equal(models[0].contextWindow, 131072);
-		assert.equal(showCalled, false);
 	});
 
 	it("uses context_length from /api/show model_info for unknown model", async () => {
